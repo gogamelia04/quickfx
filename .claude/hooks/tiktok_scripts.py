@@ -9,8 +9,8 @@
   pending [DIR] [--all]     list TikTok scripts not reviewed yet (--all: every one)
 
 A file counts as a TikTok script when it is .md/.markdown/.txt/.fountain, its name
-does not start with README, "_" or ".", and either its frontmatter says
-`platform: tiktok`, or (with no `platform:` at all) a folder or the file name
+does not start with README, SKILL, CLAUDE, AGENTS, CHANGELOG, LICENSE, "_" or ".",
+and either its frontmatter says `platform: tiktok`, or (with no `platform:` at all) a folder or the file name
 contains "tiktok". A `platform:` naming anything else always wins: not TikTok.
 
 "Reviewed" means the last line is a stamp whose hash matches the current text, so
@@ -26,6 +26,7 @@ import sys
 AGENT = "tiktok-script-editor"
 EXTS = {".md", ".markdown", ".txt", ".fountain"}
 SKIP_DIRS = {".git", ".claude", "node_modules", ".venv", "venv", "__pycache__"}
+NOT_SCRIPTS = ("readme", "skill.", "claude.", "agents.", "changelog", "license", "_", ".")
 STAMP_LINE = re.compile(r"^\s*<!--\s*tiktok-review:.*-->\s*$")
 STAMP_HASH = re.compile(r"<!--\s*tiktok-review:.*?\b([0-9a-f]{12})\s*-->")
 
@@ -72,7 +73,7 @@ def is_tiktok_script(path, root, text=None):
     name = os.path.basename(path)
     if os.path.splitext(name)[1].lower() not in EXTS:
         return False
-    if name.lower().startswith(("readme", "_", ".")):
+    if name.lower().startswith(NOT_SCRIPTS):
         return False
     parts = path_parts(path, root)
     if any(p in SKIP_DIRS for p in parts[:-1]):
